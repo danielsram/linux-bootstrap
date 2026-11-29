@@ -157,6 +157,13 @@ EOF
 
 
 #######################################
+# GITHUB CLI
+#######################################
+
+sudo dnf install -y gh
+
+
+#######################################
 # CLAUDE CODE
 #######################################
 
@@ -272,12 +279,11 @@ COMPASS_URL=$(curl -s https://s3.amazonaws.com/info-mongodb-com/com-download-cen
 
 
 #######################################
-# INSOMNIA
-# x86_64 only
+# BRUNO
 #######################################
 
-INSOMNIA_VERSION=$(curl -sIL -o /dev/null -w '%{url_effective}' https://github.com/Kong/insomnia/releases/latest | sed -E 's#.*/core(@|%40)##') \
-  && sudo dnf install -y "https://github.com/Kong/insomnia/releases/download/core@${INSOMNIA_VERSION}/Insomnia.Core-${INSOMNIA_VERSION}.rpm"
+BRUNO_VERSION=$(curl -sIL -o /dev/null -w '%{url_effective}' https://github.com/usebruno/bruno/releases/latest | sed 's#.*/v##') \
+  && sudo dnf install -y "https://github.com/usebruno/bruno/releases/download/v${BRUNO_VERSION}/bruno_${BRUNO_VERSION}_$(uname -m)_linux.rpm"
 
 
 #######################################
