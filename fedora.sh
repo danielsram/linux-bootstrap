@@ -226,6 +226,19 @@ sudo dnf install -y libXi libXrender libXtst glx-utils fontconfig gtk3 xcb-util-
 
 
 #######################################
+# ORCA IDE
+#######################################
+
+ORCA_VERSION=$(curl -sIL -o /dev/null -w '%{url_effective}' https://github.com/stablyai/orca/releases/latest | sed 's#.*/v##') \
+  && ORCA_RPM="orca-ide-${ORCA_VERSION}.$(uname -m).rpm" \
+  && curl -fLO "https://github.com/stablyai/orca/releases/download/v${ORCA_VERSION}/${ORCA_RPM}" \
+  && echo "$(curl -fsSL "https://github.com/stablyai/orca/releases/download/v${ORCA_VERSION}/latest-linux$(uname -m | sed 's/x86_64//;s/aarch64/-arm64/').yml" | grep -A1 "url: ${ORCA_RPM}" | sed -n 's/.*sha512: //p' | base64 -d | od -An -vtx1 | tr -d ' \n')  ${ORCA_RPM}" | sha512sum --check - \
+  && sudo dnf install -y alsa-lib at-spi2-core dbus-tools gtk3 libXScrnSaver libXtst libnotify libsecret libuuid mesa-libgbm nss python3-gobject xclip xdg-utils xdotool xorg-x11-server-Xvfb \
+  && sudo rpm -Uvh --nosignature --excludepath=/usr/lib/.build-id "$ORCA_RPM"; \
+  rm -f "$ORCA_RPM"
+
+
+#######################################
 # SUBLIME TEXT
 #######################################
 
