@@ -1,9 +1,5 @@
-.DS_Store
-.idea/
-*.deb
-*.zip
-*.tar.gz
-/aws/
-/kubectl
-*.log
-result
+*
+!.gitignore
+!debian.sh
+!fedora.sh
+!ubuntu.sh
