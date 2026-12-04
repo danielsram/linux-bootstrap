@@ -212,6 +212,18 @@ EOF
 
 
 #######################################
+# BITWARDEN
+# with the polkit policy for biometric unlock
+#######################################
+
+sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+  && sudo flatpak remote-modify --enable --no-filter flathub \
+  && sudo flatpak install -y flathub com.bitwarden.desktop \
+  && sudo curl -fsSLo /usr/share/polkit-1/actions/com.bitwarden.Bitwarden.policy https://raw.githubusercontent.com/bitwarden/clients/main/apps/desktop/resources/com.bitwarden.desktop.policy \
+  && sudo restorecon /usr/share/polkit-1/actions/com.bitwarden.Bitwarden.policy
+
+
+#######################################
 # JETBRAINS TOOLBOX
 #######################################
 
