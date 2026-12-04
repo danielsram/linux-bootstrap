@@ -344,6 +344,13 @@ sudo dnf install -y distribution-gpg-keys \
 
 
 #######################################
+# GNOME NETWORK DISPLAYS
+#######################################
+
+sudo dnf install -y gnome-network-displays
+nordvpn allowlist add subnet 10.42.0.0/24
+
+#######################################
 # PROTON VPN
 #######################################
 
