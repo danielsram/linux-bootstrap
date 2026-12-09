@@ -170,6 +170,19 @@ sudo dnf install -y gh
 
 
 #######################################
+# KILLPORT
+#######################################
+
+cd "$(mktemp -d)" \
+  && KILLPORT_DIR="killport-$(uname -m)-linux-gnu" \
+  && curl -fsSL "https://github.com/jkfran/killport/releases/latest/download/${KILLPORT_DIR}.tar.gz" | tar -xz \
+  && sudo install -m 0755 "${KILLPORT_DIR}/killport" /usr/local/bin/killport \
+  && sudo install -Dm 0644 "${KILLPORT_DIR}/man/killport.1" /usr/local/share/man/man1/killport.1 \
+  && sudo install -Dm 0644 "${KILLPORT_DIR}/completions/killport.bash" /usr/local/share/bash-completion/completions/killport; \
+  cd - >/dev/null
+
+
+#######################################
 # CLAUDE CODE
 #######################################
 
