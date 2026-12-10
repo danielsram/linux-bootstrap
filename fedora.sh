@@ -25,6 +25,12 @@ sudo dnf config-manager setopt "*.countme=0"
 
 
 #######################################
+# DISABLE ALT+SHIFT KEYBOARD SWITCHING
+#######################################
+gsettings set org.gnome.desktop.input-sources xkb-options "[]"
+
+
+#######################################
 # SYSTEM UPDATE
 #######################################
 
