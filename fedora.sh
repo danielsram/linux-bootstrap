@@ -57,6 +57,19 @@ sudo dnf install -y openssl3-libs
 
 
 #######################################
+# framework_tool
+#######################################
+
+sudo curl -fsSL -o /usr/local/bin/framework_tool https://github.com/FrameworkComputer/framework-system/releases/latest/download/framework_tool \
+  && sudo chmod +x /usr/local/bin/framework_tool \
+  && sudo framework_tool --charge-limit 80
+
+mkdir -p ~/.bashrc.d && cat > ~/.bashrc.d/battery.sh <<'EOF'
+alias battery-80='sudo framework_tool --charge-limit 80'
+alias battery-100='sudo framework_tool --charge-limit 100'
+EOF
+
+#######################################
 # redis-cli
 #######################################
 
