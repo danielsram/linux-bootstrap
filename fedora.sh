@@ -50,6 +50,41 @@ sudo dnf install -y firewalld \
 
 
 #######################################
+# SNAPPER
+# btrfs snapshots of / (not /home): one a day, last 7,
+# and a pre/post pair around every dnf transaction, last 10 pairs
+# sudo snapper list
+# sudo snapper undochange <pre>..<post>
+#######################################
+
+sudo dnf install -y snapper libdnf5-plugin-actions btrfs-assistant \
+  && sudo snapper -c root create-config / \
+  && sudo snapper -c root set-config \
+    NUMBER_LIMIT=20 NUMBER_LIMIT_IMPORTANT=0 \
+    TIMELINE_CREATE=yes TIMELINE_LIMIT_HOURLY=0 TIMELINE_LIMIT_DAILY=7 \
+    TIMELINE_LIMIT_WEEKLY=0 TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_YEARLY=0
+
+# pre/post snapshot around every dnf transaction
+sudo mkdir -p /etc/dnf/libdnf5-plugins/actions.d \
+  && sudo tee /etc/dnf/libdnf5-plugins/actions.d/snapper.actions >/dev/null <<'EOF'
+pre_transaction::::/usr/bin/sh -c echo\ "tmp.cmd=$(ps\ -o\ command\ --no-headers\ -p\ '${pid}')"
+pre_transaction::::/usr/bin/sh -c echo\ "tmp.snapper_pre_number=$(snapper\ create\ -t\ pre\ -c\ number\ -p\ -d\ '${tmp.cmd}')"
+post_transaction::::/usr/bin/sh -c [\ -n\ "${tmp.snapper_pre_number}"\ ]\ &&\ snapper\ create\ -t\ post\ --pre-number\ "${tmp.snapper_pre_number}"\ -c\ number\ -d\ "${tmp.cmd}"\ ;\ echo\ tmp.snapper_pre_number\ ;\ echo\ tmp.cmd
+EOF
+
+# timeline snapshot daily instead of hourly
+sudo mkdir -p /etc/systemd/system/snapper-timeline.timer.d \
+  && sudo tee /etc/systemd/system/snapper-timeline.timer.d/daily.conf >/dev/null <<'EOF' \
+  && sudo systemctl daemon-reload \
+  && sudo systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
+[Timer]
+OnCalendar=
+OnCalendar=daily
+Persistent=true
+EOF
+
+
+#######################################
 # OPENSSL 3 LIBS
 #######################################
 
@@ -114,6 +149,8 @@ sudo tee /etc/docker/daemon.json <<'EOF' \
 }
 EOF
 
+# enable docker bridge
+nordvpn allowlist add subnet 172.17.0.0/16
 
 #######################################
 # KUBECTL
@@ -199,6 +236,18 @@ cd "$(mktemp -d)" \
   && sudo install -Dm 0644 "${KILLPORT_DIR}/man/killport.1" /usr/local/share/man/man1/killport.1 \
   && sudo install -Dm 0644 "${KILLPORT_DIR}/completions/killport.bash" /usr/local/share/bash-completion/completions/killport; \
   cd - >/dev/null
+
+
+#######################################
+# FIX-TOUCHPAD
+# reloads the I2C touchpad driver when the touchpad freezes after resume
+#######################################
+
+sudo tee /usr/local/bin/fix-touchpad >/dev/null <<'EOF' \
+  && sudo chmod 0755 /usr/local/bin/fix-touchpad
+#!/bin/sh
+sudo rmmod i2c_hid_acpi && sudo modprobe i2c_hid_acpi
+EOF
 
 
 #######################################
@@ -373,6 +422,13 @@ sudo dnf install -y distribution-gpg-keys \
   && sudo rpmkeys --import "/usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-free-fedora-$(rpm -E %fedora)" \
   && sudo dnf install -y --setopt=localpkg_gpgcheck=1 "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
   && sudo dnf install -y libavcodec-freeworld
+
+
+#######################################
+# MUSESCORE STUDIO
+#######################################
+
+sudo dnf install musescore
 
 
 #######################################
